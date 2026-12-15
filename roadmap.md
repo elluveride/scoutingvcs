@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Email the project owner when a new scout profile is created; verify the trigger and delivery.
+
 - [x] Reload prompt when a new published version is ready; verified against a simulated new version.
 - [x] Shot counts and accuracy in the Spreadsheet; Auto/TeleOp shot totals, accuracy and per-match trend on each team page.
 - [x] Security: maintenance functions locked to the scheduler, profile creation hardened; scan clean.

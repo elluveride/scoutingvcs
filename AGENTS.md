@@ -8,3 +8,4 @@
 - Store robot photos under the owning scouting team's folder, not the observed robot's number; online and offline uploads use the same path helper and private storage policies.- Announce new published versions only through the guarded service-worker wrapper's update event and a user-confirmed reload; never auto-reload, since scouts may be mid-form.
 - Expose counted-but-unscored counters as `tracked` table columns and derive shot totals/accuracy from the shared shot-stats helper, so tables show them while score charts and rankings exclude them.
 - Keep scheduled maintenance and restore database functions non-executable by client roles; they run from the scheduler only.
+- Send new-scout owner alerts from the profile-creation trigger through `notify-new-scout`; revalidate fresh profiles server-side and use the profile ID for idempotency so retries cannot duplicate emails.
