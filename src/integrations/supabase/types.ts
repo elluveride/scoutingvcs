@@ -26,11 +26,12 @@ export type Database = {
           id: string
           kind: string
           match_label: string | null
-          payload: Json
+          payload: NonNullable<Json>
           summary: string
           team_number: number | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           client_name?: string | null
@@ -42,7 +43,7 @@ export type Database = {
           id?: string
           kind?: string
           match_label?: string | null
-          payload?: Json
+          payload?: NonNullable<Json>
           summary: string
           team_number?: number | null
           title: string
@@ -58,7 +59,7 @@ export type Database = {
           id?: string
           kind?: string
           match_label?: string | null
-          payload?: Json
+          payload?: NonNullable<Json>
           summary?: string
           team_number?: number | null
           title?: string
@@ -76,6 +77,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description: string
@@ -107,8 +109,9 @@ export type Database = {
           team_number: number
           updated_at: string
           updated_by: string | null
-          weights: Json
+          weights: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           config_index?: number
           event_code: string
@@ -117,7 +120,7 @@ export type Database = {
           team_number: number
           updated_at?: string
           updated_by?: string | null
-          weights?: Json
+          weights?: NonNullable<Json>
         }
         Update: {
           config_index?: number
@@ -127,7 +130,7 @@ export type Database = {
           team_number?: number
           updated_at?: string
           updated_by?: string | null
-          weights?: Json
+          weights?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -137,17 +140,18 @@ export type Database = {
           code: string
           created_at: string
           created_by: string | null
-          disabled_fields: Json
+          disabled_fields: NonNullable<Json>
           id: string
           name: string
           season_id: string
         }
+        ComputedFields: never
         Insert: {
           archived?: boolean
           code: string
           created_at?: string
           created_by?: string | null
-          disabled_fields?: Json
+          disabled_fields?: NonNullable<Json>
           id?: string
           name: string
           season_id?: string
@@ -157,7 +161,7 @@ export type Database = {
           code?: string
           created_at?: string
           created_by?: string | null
-          disabled_fields?: Json
+          disabled_fields?: NonNullable<Json>
           id?: string
           name?: string
           season_id?: string
@@ -175,8 +179,9 @@ export type Database = {
           name: string
           season: number
           state_prov: string | null
-          team_numbers: Json
+          team_numbers: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           code: string
@@ -187,7 +192,7 @@ export type Database = {
           name: string
           season: number
           state_prov?: string | null
-          team_numbers?: Json
+          team_numbers?: NonNullable<Json>
         }
         Update: {
           city?: string | null
@@ -199,13 +204,13 @@ export type Database = {
           name?: string
           season?: number
           state_prov?: string | null
-          team_numbers?: Json
+          team_numbers?: NonNullable<Json>
         }
         Relationships: []
       }
       maintenance_log: {
         Row: {
-          details: Json
+          details: NonNullable<Json>
           id: string
           job: string
           ran_at: string
@@ -213,8 +218,9 @@ export type Database = {
           window_end: string | null
           window_start: string | null
         }
+        ComputedFields: never
         Insert: {
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           job: string
           ran_at?: string
@@ -223,7 +229,7 @@ export type Database = {
           window_start?: string | null
         }
         Update: {
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           job?: string
           ran_at?: string
@@ -270,6 +276,7 @@ export type Database = {
           teleop_shots_attempted: number | null
           teleop_shots_made: number | null
         }
+        ComputedFields: never
         Insert: {
           auto_fouls_major?: number
           auto_fouls_minor?: number
@@ -383,6 +390,7 @@ export type Database = {
           teleop_shots_attempted: number | null
           teleop_shots_made: number | null
         }
+        ComputedFields: never
         Insert: {
           archive_reason?: string
           archived_at?: string
@@ -474,6 +482,7 @@ export type Database = {
           used_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           code_challenge: string
@@ -515,22 +524,23 @@ export type Database = {
           client_secret_hash: string | null
           client_uri: string | null
           created_at: string
-          grant_types: Json
+          grant_types: NonNullable<Json>
           last_used_at: string | null
           logo_uri: string | null
-          redirect_uris: Json
+          redirect_uris: NonNullable<Json>
           token_endpoint_auth_method: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           client_name: string
           client_secret_hash?: string | null
           client_uri?: string | null
           created_at?: string
-          grant_types?: Json
+          grant_types?: NonNullable<Json>
           last_used_at?: string | null
           logo_uri?: string | null
-          redirect_uris?: Json
+          redirect_uris?: NonNullable<Json>
           token_endpoint_auth_method?: string
         }
         Update: {
@@ -539,10 +549,10 @@ export type Database = {
           client_secret_hash?: string | null
           client_uri?: string | null
           created_at?: string
-          grant_types?: Json
+          grant_types?: NonNullable<Json>
           last_used_at?: string | null
           logo_uri?: string | null
-          redirect_uris?: Json
+          redirect_uris?: NonNullable<Json>
           token_endpoint_auth_method?: string
         }
         Relationships: []
@@ -557,6 +567,7 @@ export type Database = {
           revoked_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -588,7 +599,7 @@ export type Database = {
       pit_entries: {
         Row: {
           auto_consistency: Database["public"]["Enums"]["consistency_level"]
-          auto_paths: Json
+          auto_paths: NonNullable<Json>
           can_tip_hive: boolean
           drive_type: Database["public"]["Enums"]["drive_type"]
           endgame_consistency: Database["public"]["Enums"]["consistency_level"]
@@ -610,9 +621,10 @@ export type Database = {
           team_name: string
           team_number: number
         }
+        ComputedFields: never
         Insert: {
           auto_consistency?: Database["public"]["Enums"]["consistency_level"]
-          auto_paths?: Json
+          auto_paths?: NonNullable<Json>
           can_tip_hive?: boolean
           drive_type?: Database["public"]["Enums"]["drive_type"]
           endgame_consistency?: Database["public"]["Enums"]["consistency_level"]
@@ -636,7 +648,7 @@ export type Database = {
         }
         Update: {
           auto_consistency?: Database["public"]["Enums"]["consistency_level"]
-          auto_paths?: Json
+          auto_paths?: NonNullable<Json>
           can_tip_hive?: boolean
           drive_type?: Database["public"]["Enums"]["drive_type"]
           endgame_consistency?: Database["public"]["Enums"]["consistency_level"]
@@ -672,6 +684,7 @@ export type Database = {
           team_number_changed_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_code?: string | null
@@ -707,6 +720,7 @@ export type Database = {
           scouter_id: string
           team_number: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -741,6 +755,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           current_team_number: number
@@ -771,6 +786,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -788,8 +804,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      cleanup_expired_agent_results: { Args: never; Returns: number }
-      cleanup_expired_mcp_codes: { Args: never; Returns: number }
+      cleanup_expired_agent_results: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      cleanup_expired_mcp_codes: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       cleanup_last_week_matches: {
         Args: { _dry_run?: boolean }
         Returns: number
@@ -798,7 +820,7 @@ export type Database = {
         Args: { _name: string; _team_number: number; _user_id: string }
         Returns: undefined
       }
-      get_my_team_number: { Args: never; Returns: number }
+      get_my_team_number: { Args: Record<PropertyKey, never>; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -833,7 +855,7 @@ export type Database = {
         }[]
       }
       mcp_list_my_connections: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           client_id: string
           client_name: string
