@@ -152,6 +152,11 @@ export interface TableColumn extends FieldSpec {
   uniqueShort: string;
   /** Integer columns can be sorted on; booleans and text are not worth it. */
   sortable: boolean;
+  /**
+   * True for observations that are counted but never scored (BIOBUZZ's shots
+   * attempted / made). Tables show them; score charts leave them out.
+   */
+  tracked: boolean;
 }
 
 const PHASE_PREFIX = { auto: 'A', teleop: 'T', endgame: 'E' } as const;
@@ -171,7 +176,8 @@ export function shortLabel(label: string): string {
 }
 
 /**
- * Scoring columns for a season, in phase order. Fouls, defense, penalty and
+ * Scoring columns for a season, in phase order, plus counted-but-unscored
+ * observations (flagged `tracked`). Fouls, defense, penalty and
  * notes are excluded — every surface renders those in its own fixed block
  * because they mean the same thing whatever the game.
  */
@@ -194,8 +200,9 @@ function rawTableColumns(season: SeasonConfig): Omit<TableColumn, 'uniqueShort'>
 
   return phases.flatMap((phase) => [
     ...season.counters
-      .filter((c) => c.phase === phase && (c.role ?? 'score') === 'score' && !enumKeys.has(c.key))
+      .filter((c) => c.phase === phase && ['score', 'rating'].includes(c.role ?? 'score') && !enumKeys.has(c.key))
       .map((c): Omit<TableColumn, 'uniqueShort'> => ({
+        tracked: c.role === 'rating',
         key: c.key,
         label: c.label,
         short: c.short ?? shortLabel(c.label),
@@ -213,6 +220,7 @@ function rawTableColumns(season: SeasonConfig): Omit<TableColumn, 'uniqueShort'>
         phase,
         type: 'bool',
         sortable: false,
+        tracked: false,
       })),
     // Endgame enums (DECODE's return status) are a real scoring column.
     ...season.enums
@@ -225,6 +233,7 @@ function rawTableColumns(season: SeasonConfig): Omit<TableColumn, 'uniqueShort'>
         type: 'enum',
         options: e.options.map((o) => o.value),
         sortable: false,
+        tracked: false,
       })),
   ]);
 }

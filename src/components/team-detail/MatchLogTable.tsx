@@ -71,6 +71,8 @@ export function MatchLogTable({ entries }: MatchLogTableProps) {
                         <span className="capitalize text-xs">
                           {String(value ?? '').replace(/_/g, ' ') || '—'}
                         </span>
+                      ) : col.tracked && value == null ? (
+                        <span className="text-muted-foreground">—</span>
                       ) : (
                         Number(value ?? 0)
                       )}

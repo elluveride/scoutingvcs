@@ -8,7 +8,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { useFTCRankings } from '@/hooks/useFTCRankings';
-import { Loader2, ArrowLeft, Bot, Gamepad2, Flag, TrendingUp, MessageSquare, Map } from 'lucide-react';
+import { Loader2, ArrowLeft, Bot, Gamepad2, Flag, TrendingUp, MessageSquare, Map, Crosshair } from 'lucide-react';
 import {
   LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer, Legend, RadarChart, PolarGrid,
@@ -19,6 +19,7 @@ import { MatchLogTable } from '@/components/team-detail/MatchLogTable';
 import { useSeason } from '@/hooks/useSeason';
 import { scoreEntry, aggregateTeam } from '@/lib/seasonScoring';
 import { tableColumns } from '@/seasons/fields';
+import { shotPhases, summarizeShots, matchShots, SHOT_PHASE_LABEL } from '@/lib/shotStats';
 import { AutoPathsViewer } from '@/components/team-detail/AutoPathsViewer';
 import type { DrawnPath } from '@/components/pit-scout/DrawableFieldMap';
 
@@ -58,7 +59,7 @@ export default function TeamDetail() {
 
   /** Per-element scoring columns for this season, used by the charts below. */
   const elementColumns = useMemo(
-    () => tableColumns(season).filter((c) => c.type === 'int'),
+    () => tableColumns(season).filter((c) => c.type === 'int' && !c.tracked),
     [season],
   );
   /**
@@ -204,6 +205,25 @@ export default function TeamDetail() {
       ),
   ];
 
+  /** Shooting: event totals per phase, plus accuracy match by match. */
+  const phasesWithShots = shotPhases(season);
+  const shotSummaries = phasesWithShots.map((phase) => ({
+    phase,
+    label: SHOT_PHASE_LABEL[phase],
+    ...summarizeShots(entries as Record<string, unknown>[], phase),
+  }));
+  const hasShotData = shotSummaries.some((s) => s.matches > 0);
+  const shotChartData = entries.map((entry) => {
+    const row: Record<string, string | number | null> = { match: `M${entry.match_number}` };
+    for (const phase of phasesWithShots) {
+      const shots = matchShots(entry, phase);
+      row[`${phase}Acc`] = shots.tracked ? shots.accuracy : null;
+      row[`${phase}Made`] = shots.made;
+      row[`${phase}Attempted`] = shots.attempted;
+    }
+    return row;
+  });
+
   const chartStyle = {
     background: 'hsl(220 18% 11%)',
     border: '1px solid hsl(220 15% 20%)',
@@ -292,6 +312,76 @@ export default function TeamDetail() {
               </div>
             </div>
           </div>
+
+          {/* Shooting: totals and accuracy per phase, then match by match */}
+          {phasesWithShots.length > 0 && (
+            <div className="data-card" data-testid="shooting-card">
+              <h3 className="font-display text-lg mb-4 flex items-center gap-2">
+                <Crosshair className="w-5 h-5 text-primary" />
+                Shooting
+              </h3>
+              {!hasShotData ? (
+                <p className="text-sm text-muted-foreground">
+                  No shots recorded for this team yet. Shot counts appear here once a match is scouted with them.
+                </p>
+              ) : (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                    {shotSummaries.map((s) => (
+                      <div key={s.phase} className="rounded-lg border border-border bg-muted/30 p-4" data-testid={`shots-${s.phase}`}>
+                        <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-2">{s.label} shots</div>
+                        <div className="flex items-end justify-between gap-3">
+                          <div>
+                            <div className="text-2xl font-display font-bold">
+                              {s.made} <span className="text-muted-foreground text-base">/ {s.attempted}</span>
+                            </div>
+                            <div className="text-xs text-muted-foreground">made / attempted · {s.matches} {s.matches === 1 ? 'match' : 'matches'}</div>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-2xl font-display font-bold text-primary">
+                              {s.accuracy == null ? '—' : `${s.accuracy}%`}
+                            </div>
+                            <div className="text-xs text-muted-foreground">accuracy</div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="h-56">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={shotChartData}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="hsl(220 15% 20%)" />
+                        <XAxis dataKey="match" stroke="hsl(220 10% 55%)" fontSize={12} />
+                        <YAxis stroke="hsl(220 10% 55%)" fontSize={12} unit="%" domain={[0, 100]} />
+                        <Tooltip
+                          contentStyle={chartStyle}
+                          formatter={(value: number, name: string, item: { dataKey?: string | number; payload?: Record<string, number> }) => {
+                            const phase = String(item.dataKey ?? '').replace('Acc', '');
+                            const made = item.payload?.[`${phase}Made`] ?? 0;
+                            const attempted = item.payload?.[`${phase}Attempted`] ?? 0;
+                            return [`${value}% (${made}/${attempted})`, name];
+                          }}
+                        />
+                        <Legend />
+                        {phasesWithShots.map((phase, i) => (
+                          <Line
+                            key={phase}
+                            type="monotone"
+                            dataKey={`${phase}Acc`}
+                            name={`${SHOT_PHASE_LABEL[phase]} accuracy`}
+                            stroke={i === 0 ? 'hsl(var(--primary))' : 'hsl(var(--vcs-silver))'}
+                            strokeWidth={2}
+                            dot={{ r: 4 }}
+                            connectNulls
+                          />
+                        ))}
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
 
           {/* Autonomous Paths from Pit Scouting */}
           {autoPaths.length > 0 && (

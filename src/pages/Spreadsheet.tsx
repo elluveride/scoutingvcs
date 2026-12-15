@@ -30,6 +30,7 @@ import { useSeason } from '@/hooks/useSeason';
 import { tableColumnsByPhase, type TableColumn } from '@/seasons/fields';
 import { scoreEntry } from '@/lib/seasonScoring';
 import { detectMatchConflicts, type ConflictRow } from '@/lib/missingData';
+import { shotPhases, matchShots, type ShotPhase } from '@/lib/shotStats';
 
 const PRIVILEGED_TEAMS = [12841, 2844];
 
@@ -74,6 +75,13 @@ export default function Spreadsheet() {
     () => [...columns.auto, ...columns.teleop, ...columns.endgame],
     [columns],
   );
+  /** Phases that get an accuracy column next to their shot counts. */
+  const shotCols = useMemo(() => {
+    const visible = new Set(allColumns.map((c) => c.key));
+    return new Set(
+      shotPhases(season).filter((p) => visible.has(`${p}_shots_attempted`) && visible.has(`${p}_shots_made`)),
+    );
+  }, [season, allColumns]);
   const [entries, setEntries] = useState<MatchRow[]>([]);
   const [allEntries, setAllEntries] = useState<MatchRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -217,8 +225,14 @@ export default function Spreadsheet() {
    * `__total` column (points for the match, which no single column holds).
    */
   const compareBySortKey = useCallback((a: MatchRow, b: MatchRow) => {
-    const valueOf = (row: MatchRow) =>
-      sortKey === '__total' ? scoreEntry(season, row).total : Number(row[sortKey] ?? 0);
+    const valueOf = (row: MatchRow) => {
+      if (sortKey === '__total') return scoreEntry(season, row).total;
+      if (sortKey.startsWith('__acc_')) {
+        // Matches with no attempts sort below every real percentage.
+        return matchShots(row, sortKey.slice(6) as ShotPhase).accuracy ?? -1;
+      }
+      return Number(row[sortKey] ?? 0);
+    };
     const aVal = valueOf(a);
     const bVal = valueOf(b);
     const cmp = Number.isFinite(aVal) && Number.isFinite(bVal) ? aVal - bVal : 0;
@@ -367,7 +381,29 @@ export default function Spreadsheet() {
         </TableCell>
       );
     }
+    if (col.tracked && value == null) {
+      return <TableCell className="text-center text-muted-foreground">—</TableCell>;
+    }
     return <TableCell className="text-center">{Number(value ?? 0)}</TableCell>;
+  };
+
+  /** Shot accuracy for one phase: made ÷ attempted for that match. */
+  const AccHead = ({ phase }: { phase: ShotPhase }) => (
+    <TableHead
+      className="font-semibold text-center cursor-pointer select-none"
+      onClick={() => handleSort(`__acc_${phase}`)}
+      title="Shot accuracy: made ÷ attempted"
+    >
+      Acc %<SortIcon column={`__acc_${phase}`} />
+    </TableHead>
+  );
+  const AccCell = ({ phase, entry }: { phase: ShotPhase; entry: MatchRow }) => {
+    const { accuracy } = matchShots(entry, phase);
+    return (
+      <TableCell className="text-center font-mono">
+        {accuracy == null ? <span className="text-muted-foreground">—</span> : `${accuracy}%`}
+      </TableCell>
+    );
   };
 
   const renderTable = (data: MatchRow[], isReadOnly = false) => (
@@ -390,8 +426,8 @@ export default function Spreadsheet() {
                 {isAdmin && !isReadOnly && <TableHead className="w-10 p-0" />}
                 {isAdmin && !isReadOnly && <TableHead className="w-10 p-0" />}
                 <TableHead colSpan={3} className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground font-mono py-1 border-r border-border/40">Meta</TableHead>
-                <TableHead colSpan={columns.auto.length + 1} className="text-[10px] uppercase tracking-[0.15em] text-primary font-mono py-1 text-center border-r border-border/40 bg-primary/5">Auto</TableHead>
-                <TableHead colSpan={columns.teleop.length + 1} className="text-[10px] uppercase tracking-[0.15em] text-secondary font-mono py-1 text-center border-r border-border/40 bg-secondary/5">TeleOp</TableHead>
+                <TableHead colSpan={columns.auto.length + 1 + (shotCols.has('auto') ? 1 : 0)} className="text-[10px] uppercase tracking-[0.15em] text-primary font-mono py-1 text-center border-r border-border/40 bg-primary/5">Auto</TableHead>
+                <TableHead colSpan={columns.teleop.length + 1 + (shotCols.has('teleop') ? 1 : 0)} className="text-[10px] uppercase tracking-[0.15em] text-secondary font-mono py-1 text-center border-r border-border/40 bg-secondary/5">TeleOp</TableHead>
                 <TableHead colSpan={columns.endgame.length + 3} className="text-[10px] uppercase tracking-[0.15em] text-accent font-mono py-1 text-center bg-accent/5">Endgame / Notes</TableHead>
               </TableRow>
               <TableRow>
@@ -405,10 +441,20 @@ export default function Spreadsheet() {
                 </TableHead>
                 <TableHead className="font-semibold border-r border-border/40">Scouter</TableHead>
 
-                {columns.auto.map((col) => <ScoreHead key={col.key} col={col} />)}
+                {columns.auto.map((col) => (
+                  <React.Fragment key={col.key}>
+                    <ScoreHead col={col} />
+                    {shotCols.has('auto') && col.key === 'auto_shots_made' && <AccHead phase="auto" />}
+                  </React.Fragment>
+                ))}
                 <TableHead className="font-semibold text-center border-r border-border/40" title="Minor / major fouls">Fouls</TableHead>
 
-                {columns.teleop.map((col) => <ScoreHead key={col.key} col={col} />)}
+                {columns.teleop.map((col) => (
+                  <React.Fragment key={col.key}>
+                    <ScoreHead col={col} />
+                    {shotCols.has('teleop') && col.key === 'teleop_shots_made' && <AccHead phase="teleop" />}
+                  </React.Fragment>
+                ))}
                 <TableHead className="font-semibold text-center cursor-pointer select-none border-r border-border/40" onClick={() => handleSort('defense_rating')}>
                   Def<SortIcon column="defense_rating" />
                 </TableHead>
@@ -482,14 +528,24 @@ export default function Spreadsheet() {
                   </TableCell>
                   <TableCell className="text-muted-foreground">{entry.scouter_name}</TableCell>
 
-                  {columns.auto.map((col) => <ScoreCell key={col.key} col={col} entry={entry} />)}
+                  {columns.auto.map((col) => (
+                    <React.Fragment key={col.key}>
+                      <ScoreCell col={col} entry={entry} />
+                      {shotCols.has('auto') && col.key === 'auto_shots_made' && <AccCell phase="auto" entry={entry} />}
+                    </React.Fragment>
+                  ))}
                   <TableCell className="text-center border-r border-border/40">
                     <span className="text-warning">{entry.auto_fouls_minor}</span>
                     /
                     <span className="text-destructive">{entry.auto_fouls_major}</span>
                   </TableCell>
 
-                  {columns.teleop.map((col) => <ScoreCell key={col.key} col={col} entry={entry} />)}
+                  {columns.teleop.map((col) => (
+                    <React.Fragment key={col.key}>
+                      <ScoreCell col={col} entry={entry} />
+                      {shotCols.has('teleop') && col.key === 'teleop_shots_made' && <AccCell phase="teleop" entry={entry} />}
+                    </React.Fragment>
+                  ))}
                   <TableCell className="text-center font-mono border-r border-border/40">{entry.defense_rating}</TableCell>
 
                   {columns.endgame.map((col) => <ScoreCell key={col.key} col={col} entry={entry} />)}

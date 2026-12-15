@@ -9,6 +9,7 @@ import { EventProvider } from "@/contexts/EventContext";
 import { AllianceProvider } from "@/contexts/AllianceContext";
 import { AnimatedRoutes } from "@/components/layout/AnimatedRoutes";
 import { OfflineIndicator } from "@/components/layout/OfflineIndicator";
+import { UpdatePrompt } from "@/components/layout/UpdatePrompt";
 
 const queryClient = new QueryClient();
 
@@ -18,6 +19,7 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Sonner />
+        <UpdatePrompt />
         <BrowserRouter>
           <AuthProvider>
             <EventProvider>
