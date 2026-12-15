@@ -43,6 +43,13 @@
       "when": 1797306277312,
       "tag": "0005_lock_down_maintenance_functions",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797362170180,
+      "tag": "0006_notify_owner_on_new_scout",
+      "breakpoints": true
     }
   ]
 }
