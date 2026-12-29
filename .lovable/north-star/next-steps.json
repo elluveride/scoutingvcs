@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "run_id": "01a2c2ca-2c9c-752a-84f6-a7ffbe61529c",
+  "refreshed_at": "2026-12-29T17:13:47.857668407Z",
+  "nudged_at": "2026-12-29T16:59:15.973Z",
+  "title": "Next steps to winning alliance picks and match strategy",
+  "period": "December 22 to December 29, 2026",
+  "window": {
+    "from": "2026-12-22",
+    "to": "2026-12-29",
+    "visits": 67
+  },
+  "reports": [],
+  "steps": [
+    {
+      "id": "fix-new-scout-signup-email",
+      "lane": "required",
+      "title": "Get an email when a new scout signs up",
+      "status": "open",
+      "problem": "New scouts wait for approval without you hearing about it",
+      "cause": "A new scout lands on the waiting-for-approval screen, but the email meant to tell you never goes out, so they can't scout until you happen to open Admin.",
+      "kind": "change",
+      "source": "project-monitoring",
+      "target": {
+        "metric": "Match entries scouted each week",
+        "window_days": 30
+      },
+      "cta": "Fix the signup email",
+      "change": "Make the new-scout email reach you on every signup, so you can approve scouts before matches.",
+      "message": "New-scout signup emails never reach me, so new scouts sit waiting for approval. Please fix it so I get the email on every signup, then check it with a test signup. Step fix-new-scout-signup-email in .lovable/north-star/next-steps.json.",
+      "finding_id": "6de34522-a1d3-5f5a-ba52-68f075371201",
+      "context": "Project monitoring finding 6de34522-a1d3-5f5a-ba52-68f075371201 (medium): the database trigger in drizzle/migrations/0006_notify_owner_on_new_scout.sql posts to the notify-new-scout function with only a Content-Type header, and supabase/config.toml has no verify_jwt = false entry for notify-new-scout, so the platform rejects the call before the function runs. The function already guards itself (looks up the profile server-side, accepts only profiles under 15 minutes old, idempotency key per profile). Fix by letting the call through safely, for example verify_jwt = false for this function plus a shared secret header checked in the function, or by sending a valid key from the trigger; then resolve the finding as fixed. Every scout starts as pending behind the approval gate and can save no match entry until an admin approves them. Visit data, 2026-12-22 to 2026-12-29: 67 visits, of which about 33 in one hour on 2026-12-22 opened one page each across nearly every route and look automated, and 9 were sitemap probes; too few people visits to show where anyone stops."
+    },
+    {
+      "id": "run-deep-security-scan",
+      "lane": "launch",
+      "title": "Run a deep security scan",
+      "status": "open",
+      "problem": "No deep check yet that each team sees only its own scouting",
+      "cause": "Scouts sign in and save match and pit notes that only partner teams should see, and no deep scan has ever checked that other teams can't read or change them.",
+      "kind": "change",
+      "source": "security-scan",
+      "cta": "Run a deep security scan",
+      "change": "Run a deep scan over sign-in and saved scouting, so teams can trust their notes stay private.",
+      "message": "Please run a deep security scan of the app, since scouts sign in and each team's scouting should stay private to it and its partner team. No deep scan has run yet. Step run-deep-security-scan in .lovable/north-star/next-steps.json.",
+      "context": "Project facts: last deep security scan never. The app signs people in (email, Google, Apple), keeps match entries, pit records, robot photos and agent connections, and is meant to share data only between two partner teams while isolating every other team. The roadmap notes an earlier scan came back clean, which was not a deep scan. Use the security scan tooling; list findings for the user to choose what to fix."
+    }
+  ]
+}
